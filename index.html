@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Word Beater - Enhanced</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css">
+  <style>
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .game-container {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      margin-top: 50px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 15px;
+      margin-bottom: 30px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .word-display {
+      font-size: 72px;
+      font-weight: bold;
+      color: #667eea;
+      margin: 30px 0;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+    }
+
+    .word-display.correct {
+      color: #28a745;
+      transform: scale(1.1);
+    }
+
+    .word-display.incorrect {
+      color: #dc3545;
+      animation: shake 0.3s;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      75% { transform: translateX(10px); }
+    }
+
+    .form-control {
+      height: 60px;
+      font-size: 24px;
+      border: 3px solid #667eea;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .form-control:focus {
+      border-color: #764ba2;
+      box-shadow: 0 0 15px rgba(102, 126, 234, 0.5);
+    }
+
+    .stats-box {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 15px;
+      margin: 10px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .stats-number {
+      font-size: 48px;
+      font-weight: bold;
+    }
+
+    .progress {
+      height: 30px;
+      border-radius: 15px;
+      background-color: #e9ecef;
+      margin: 20px 0;
+    }
+
+    .progress-bar {
+      background: linear-gradient(90deg, #28a745, #20c997);
+      transition: width 0.5s ease;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .btn-difficulty {
+      margin: 5px;
+      padding: 10px 20px;
+      font-size: 16px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-difficulty:hover {
+      transform: scale(1.05);
+    }
+
+    .btn-easy { background: #28a745; color: white; }
+    .btn-medium { background: #ffc107; color: white; }
+    .btn-hard { background: #dc3545; color: white; }
+
+    .btn-restart {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 15px 30px;
+      border: none;
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: all 0.3s ease;
+    }
+
+    .btn-restart:hover {
+      transform: scale(1.05);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .message {
+      font-size: 24px;
+      font-weight: bold;
+      min-height: 40px;
+      margin: 20px 0;
+    }
+
+    .instructions {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 15px;
+      margin-top: 30px;
+      border-left: 5px solid #667eea;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="text-center">
+      <h1>🎮 Word Beater Game</h1>
+      <p>Type fast, score high!</p>
+    </header>
+
+    <div class="game-container">
+      <!-- Difficulty Selection -->
+      <div class="text-center mb-4" id="difficulty-section">
+        <h4>Choose Difficulty:</h4>
+        <button class="btn-difficulty btn-easy" onclick="setDifficulty('easy')">😊 Easy (7s)</button>
+        <button class="btn-difficulty btn-medium" onclick="setDifficulty('medium')">😐 Medium (5s)</button>
+        <button class="btn-difficulty btn-hard" onclick="setDifficulty('hard')">😈 Hard (3s)</button>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="progress">
+        <div class="progress-bar" id="progress-bar" style="width: 0%">0 / 10</div>
+      </div>
+
+      <!-- Word Display -->
+      <div class="text-center">
+        <p class="lead">Type this word quickly:</p>
+        <h2 class="word-display" id="current-word">Click a difficulty to start!</h2>
+        <input type="text" class="form-control" placeholder="Start typing..." id="word-input" disabled>
+        <div class="message" id="message"></div>
+      </div>
+
+      <!-- Stats -->
+      <div class="row mt-4">
+        <div class="col-md-6">
+          <div class="stats-box text-center">
+            <div>⏱️ Time Left</div>
+            <div class="stats-number" id="time">0</div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="stats-box text-center">
+            <div>🏆 Score</div>
+            <div class="stats-number" id="score">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Restart Button -->
+      <div class="text-center">
+        <button class="btn-restart" id="restart-btn" style="display: none;" onclick="restartGame()">
+          🔁 Play Again
+        </button>
+      </div>
+
+      <!-- Instructions -->
+      <div class="instructions">
+        <h5>📖 How to Play:</h5>
+        <ul>
+          <li>Choose your difficulty level (Easy, Medium, or Hard)</li>
+          <li>Type each word before time runs out</li>
+          <li>Complete 10 words to finish the game</li>
+          <li>Try to get a perfect score!</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Game elements
+    const currentWord = document.querySelector("#current-word");
+    const wordInput = document.querySelector("#word-input");
+    const timeDisplay = document.querySelector("#time");
+    const scoreDisplay = document.querySelector("#score");
+    const message = document.querySelector("#message");
+    const restartBtn = document.querySelector("#restart-btn");
+    const progressBar = document.querySelector("#progress-bar");
+    const difficultySection = document.querySelector("#difficulty-section");
+
+    // Game variables
+    let timeLeft = 5;
+    let score = 0;
+    let wordCount = 0;
+    const totalWords = 10;
+    let gameInterval;
+    let difficulty = 'medium';
+    let timePerWord = 5;
+    let gameStarted = false;
+
+    // Word list
+    const words = [
+      "Lantern", "Breeze", "Orbit", "Meadow", "Crumble",
+      "Silent", "Vapor", "Echo", "Marble", "Horizon",
+      "Swift", "Ember", "Glimmer", "Cascade", "Whisper",
+      "Alloy", "Prism", "Dune", "Anchor", "Pulse",
+      "Mist", "Fragment", "Velvet", "Solace", "Drift",
+      "Twilight", "Crest", "Willow", "Frost", "Haven"
+    ];
+
+    // Set difficulty
+    function setDifficulty(level) {
+      difficulty = level;
+      if (level === 'easy') timePerWord = 7;
+      if (level === 'medium') timePerWord = 5;
+      if (level === 'hard') timePerWord = 3;
+      
+      startGame();
+    }
+
+    // Start the game
+    function startGame() {
+      gameStarted = true;
+      wordCount = 0;
+      score = 0;
+      timeLeft = timePerWord;
+      wordInput.disabled = false;
+      wordInput.focus();
+      difficultySection.style.display = 'none';
+      restartBtn.style.display = 'none';
+      
+      showWord();
+      updateProgress();
+      scoreDisplay.textContent = score;
+      message.textContent = "Go! 🚀";
+      
+      clearInterval(gameInterval);
+      gameInterval = setInterval(countdown, 1000);
+    }
+
+    // Show random word
+    function showWord() {
+      const randomIndex = Math.floor(Math.random() * words.length);
+      currentWord.textContent = words[randomIndex];
+      currentWord.className = 'word-display';
+    }
+
+    // Check if typed word matches
+    wordInput.addEventListener('input', function() {
+      if (!gameStarted) return;
+
+      if (currentWord.textContent.toLowerCase() === wordInput.value.toLowerCase()) {
+        // Correct!
+        score++;
+        wordCount++;
+        currentWord.className = 'word-display correct';
+        message.innerHTML = "✅ Correct!";
+        message.style.color = "#28a745";
+        wordInput.value = "";
+        timeLeft = timePerWord + 1;
+
+        updateProgress();
+        scoreDisplay.textContent = score;
+
+        if (wordCount >= totalWords) {
+          endGame();
+          return;
+        }
+
+        setTimeout(() => {
+          showWord();
+          message.textContent = "";
+        }, 500);
+      }
+    });
+
+    // Countdown timer
+    function countdown() {
+      if (!gameStarted) return;
+
+      if (timeLeft > 0) {
+        timeLeft--;
+        timeDisplay.textContent = timeLeft;
+
+        // Warning at 2 seconds
+        if (timeLeft <= 2) {
+          timeDisplay.parentElement.style.animation = 'pulse 0.5s infinite';
+        }
+      } else {
+        // Time's up
+        wordCount++;
+        currentWord.className = 'word-display incorrect';
+        message.innerHTML = "⏳ Time's up!";
+        message.style.color = "#dc3545";
+        wordInput.value = "";
+        timeLeft = timePerWord;
+
+        updateProgress();
+
+        if (wordCount >= totalWords) {
+          endGame();
+          return;
+        }
+
+        setTimeout(() => {
+          showWord();
+          message.textContent = "";
+        }, 1000);
+      }
+    }
+
+    // Update progress bar
+    function updateProgress() {
+      const progress = (wordCount / totalWords) * 100;
+      progressBar.style.width = progress + '%';
+      progressBar.textContent = wordCount + ' / ' + totalWords;
+    }
+
+    // End game
+    function endGame() {
+      gameStarted = false;
+      clearInterval(gameInterval);
+      wordInput.disabled = true;
+      currentWord.textContent = "🏁 Finished!";
+      
+      let emoji = score === totalWords ? "🎉" : score >= 7 ? "😊" : "😅";
+      message.innerHTML = `${emoji} Game Over!<br>Score: ${score} / ${totalWords}`;
+      message.style.color = "#667eea";
+      
+      restartBtn.style.display = 'inline-block';
+    }
+
+    // Restart game
+    function restartGame() {
+      difficultySection.style.display = 'block';
+      currentWord.textContent = "Choose difficulty to start!";
+      wordInput.value = "";
+      wordInput.disabled = true;
+      message.textContent = "";
+      timeDisplay.textContent = "0";
+      scoreDisplay.textContent = "0";
+      progressBar.style.width = "0%";
+      progressBar.textContent = "0 / 10";
+      restartBtn.style.display = 'none';
+      gameStarted = false;
+    }
+  </script>
+</body>
+</html>
