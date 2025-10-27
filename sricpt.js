@@ -18,38 +18,14 @@
     let gameStarted = false;
 
     // Word list
-   const words = [
-  "responsibilities",
-  "unquestionable",
-  "characteristics",
-  "communication",
-  "extraordinary",
-  "recommendations",
-  "determination",
-  "classification",
-  "acknowledgment",
-  "representation",
-  "transformation",
-  "understandingly",
-  "collaboration",
-  "implementation",
-  "interpretation",
-  "organizational",
-  "computationally",
-  "investigational",
-  "congratulations",
-  "environmentally",
-  "documentation",
-  "administration",
-  "identification",
-  "consideration",
-  "demonstrations",
-  "rehabilitation",
-  "international",
-  "misunderstoodly",
-  "psychological",
-  "configuration"
-];
+    const words = [
+      "Lantern", "Breeze", "Orbit", "Meadow", "Crumble",
+      "Silent", "Vapor", "Echo", "Marble", "Horizon",
+      "Swift", "Ember", "Glimmer", "Cascade", "Whisper",
+      "Alloy", "Prism", "Dune", "Anchor", "Pulse",
+      "Mist", "Fragment", "Velvet", "Solace", "Drift",
+      "Twilight", "Crest", "Willow", "Frost", "Haven"
+    ];
 
     // Set difficulty
     function setDifficulty(level) {
